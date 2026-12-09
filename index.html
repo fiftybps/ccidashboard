@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Credit Card Industry Dashboard — Built by Numan Ahmad</title>
+<meta name="claude:search" content="The Credit Card Industry Dashboard with its data-visualisation and accessibility fixes applied: a signed growth axis on the bank comparison radar, shares printed directly on bars, a ranked bar replacing the nineteen-slice donut, dashed and dotted line styles, higher-contrast text, 44px touch targets and a fixed phone header. Shows RBI monthly bank-wise credit card statistics.">
 <meta name="description" content="RBI credit card industry analytics — outstanding cards, spend, transactions and bank-wise market share.">
 <link rel="canonical" href="https://fiftybps.github.io/ccidashboard/">
 
@@ -150,6 +151,7 @@
 <!-- Chart.js -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
 <!-- SheetJS for upload mode -->
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <!-- PptxGenJS for one-click board-slide export (runs entirely client-side) -->
@@ -169,8 +171,10 @@
   --primary-600:#0047B3;
   --primary-100:#E6EFFD;
   --accent:#36B37E;
+  --accent-text:#18774F;
   --accent-100:#E4F8EE;
   --negative:#FF5630;
+  --negative-text:#C03315;
   --negative-100:#FFEAE5;
   --neutral-amt:#97A3B8;
 
@@ -183,7 +187,7 @@
 
   --text-primary:#0B1F3A;
   --text-secondary:#5B6B85;
-  --text-tertiary:#97A3B8;
+  --text-tertiary:#636F86;
   --text-oninverse:#EAF0FB;
 
   --radius-sm:8px;
@@ -220,9 +224,12 @@
 
   --text-primary:#EAF0FB;
   --text-secondary:#93A2C0;
-  --text-tertiary:#5E6E8F;
+  --text-tertiary:#8494B5;
   --text-oninverse:#0B1F3A;
 
+  --primary:#6BA3FF;
+  --accent-text:#36B37E;
+  --negative-text:#FF5630;
   --primary-100:#132542;
   --accent-100:#0E2A22;
   --negative-100:#341A1A;
@@ -290,8 +297,8 @@ a.skip-link:focus{ top:8px; }
   display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:700;
   padding:4px 10px; border-radius:999px; letter-spacing:.02em; text-transform:uppercase;
 }
-.badge.up{ background:var(--accent-100); color:var(--accent); }
-.badge.down{ background:var(--negative-100); color:var(--negative); }
+.badge.up{ background:var(--accent-100); color:var(--accent-text); }
+.badge.down{ background:var(--negative-100); color:var(--negative-text); }
 .badge.flat{ background:var(--surface-sunken); color:var(--text-secondary); }
 
 .btn{
@@ -343,7 +350,7 @@ a.skip-link:focus{ top:8px; }
   display:flex; align-items:center; justify-content:center; color:#fff; font-size:15px; box-shadow:var(--shadow-glow);
 }
 .sidebar-brand .word{ font-family:var(--font-display); font-weight:700; font-size:15px; line-height:1.15; }
-.sidebar-brand .word small{ display:block; font-family:var(--font-body); font-weight:500; font-size:10px; color:var(--text-tertiary); text-transform:uppercase; letter-spacing:.06em; }
+.sidebar-brand .word small{ display:block; font-family:var(--font-body); font-weight:500; font-size:11px; color:var(--text-tertiary); text-transform:uppercase; letter-spacing:.06em; }
 
 .sidebar-nav{ flex:1; overflow-y:auto; padding:16px 12px; display:flex; flex-direction:column; gap:2px; }
 .sidebar-nav .nav-item{
@@ -360,7 +367,7 @@ a.skip-link:focus{ top:8px; }
 }
 .sidebar-foot{ padding:16px; border-top:1px solid var(--border); flex-shrink:0; }
 .mode-switch-mini{ display:flex; flex-direction:column; gap:8px; }
-.mode-switch-mini .label{ font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--text-tertiary); }
+.mode-switch-mini .label{ font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--text-tertiary); }
 
 .sidebar-overlay{ display:none; }
 
@@ -394,7 +401,7 @@ a.skip-link:focus{ top:8px; }
 
 /* flex-shrink:0 + nowrap keeps the timestamp on its own two clean lines instead
    of getting crushed/wrapped when the search input expands on focus. */
-.last-updated{ display:flex; flex-direction:column; align-items:flex-end; font-size:10.5px; color:var(--text-tertiary); line-height:1.3; flex-shrink:0; white-space:nowrap; }
+.last-updated{ display:flex; flex-direction:column; align-items:flex-end; font-size:11px; color:var(--text-tertiary); line-height:1.3; flex-shrink:0; white-space:nowrap; }
 .last-updated b{ color:var(--text-primary); font-size:11.5px; font-family:var(--font-mono); }
 .health-dot{ width:7px; height:7px; border-radius:50%; display:inline-block; margin-right:5px; flex-shrink:0; }
 .health-dot.live{ background:var(--accent); box-shadow:0 0 0 2px var(--accent-100); }
@@ -404,12 +411,12 @@ a.skip-link:focus{ top:8px; }
 
 .rbi-badge{ display:flex; align-items:center; gap:8px; padding:6px 12px; border-radius:999px; background:var(--surface-sunken); border:1px solid var(--border); cursor:pointer; transition:border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease); }
 .rbi-badge:hover{ border-color:var(--primary); background:var(--primary-100); }
-.rbi-badge .rbi-mark{ width:22px; height:22px; border-radius:50%; background:var(--primary); color:#fff; font-size:9px; font-weight:800; display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); }
-.rbi-badge span{ font-size:10.5px; font-weight:700; color:var(--text-secondary); }
+.rbi-badge .rbi-mark{ width:22px; height:22px; border-radius:50%; background:var(--primary); color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); }
+.rbi-badge span{ font-size:11px; font-weight:700; color:var(--text-secondary); }
 
 /* Live / Upload data-source toggle */
 .source-toggle{ display:flex; align-items:center; gap:8px; padding:5px 6px 5px 12px; border-radius:999px; background:var(--surface-sunken); border:1px solid var(--border); }
-.source-toggle .st-label{ font-size:10.5px; font-weight:700; color:var(--text-secondary); display:flex; align-items:center; gap:5px; }
+.source-toggle .st-label{ font-size:11px; font-weight:700; color:var(--text-secondary); display:flex; align-items:center; gap:5px; }
 .st-dot{ width:6px; height:6px; border-radius:50%; background:var(--accent); }
 .st-dot.upload{ background:var(--primary); }
 .switch{ position:relative; width:42px; height:24px; flex-shrink:0; }
@@ -438,7 +445,7 @@ a.skip-link:focus{ top:8px; }
   overflow-x:auto; transition:left var(--dur) var(--ease), background var(--dur) var(--ease);
 }
 .filter-group{ display:flex; align-items:center; gap:8px; flex-shrink:0; }
-.filter-group label{ font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--text-tertiary); }
+.filter-group label{ font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--text-tertiary); }
 .filter-group select{
   background:var(--surface-sunken); border:1px solid var(--border); border-radius:var(--radius-sm); padding:8px 30px 8px 12px;
   font-size:12.5px; font-weight:600; color:var(--text-primary); cursor:pointer; appearance:none;
@@ -457,7 +464,7 @@ a.skip-link:focus{ top:8px; }
 /* The heading block grows to fill the row so explainer text isn't squeezed into a
    narrow column on wide screens, while still capping line length for readability. */
 .section-head > div:first-child{ flex:1 1 460px; min-width:0; }
-.section-head .eyebrow{ font-size:10.5px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:var(--primary); margin-bottom:6px; display:block; }
+.section-head .eyebrow{ font-size:11px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:var(--primary); margin-bottom:6px; display:block; }
 .section-head h2{ font-size:21px; font-weight:700; }
 .section-head p{ font-size:12.5px; color:var(--text-secondary); margin-top:4px; max-width:105ch; line-height:1.6; }
 
@@ -489,8 +496,8 @@ a.skip-link:focus{ top:8px; }
 .kpi-value{ font-family:var(--font-mono); font-size:26px; font-weight:700; color:var(--text-primary); letter-spacing:-.02em; }
 .kpi-sub{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .kpi-sub-labels{ display:flex; flex-direction:column; gap:0; min-width:0; }
-.kpi-sub-line{ font-size:9.5px; line-height:1.5; color:var(--text-tertiary); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.kpi-sub-line.dim{ font-size:9px; font-weight:500; opacity:.75; }
+.kpi-sub-line{ font-size:11px; line-height:1.5; color:var(--text-tertiary); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.kpi-sub-line.dim{ font-size:11px; font-weight:500; opacity:.75; }
 .kpi-spark{ width:72px; height:36px; flex-shrink:0; }
 
 /* ============================================================
@@ -539,13 +546,15 @@ a.skip-link:focus{ top:8px; }
 .table-search input{ background:var(--surface-sunken); border:1px solid var(--border); border-radius:var(--radius-sm); padding:8px 12px 8px 32px; font-size:12.5px; width:200px; }
 .table-search i{ position:absolute; left:11px; font-size:11px; color:var(--text-tertiary); }
 .table-scroll{ overflow-x:auto; }
-table.data-table{ width:100%; border-collapse:collapse; font-size:12.5px; min-width:1720px; }
+table.data-table{ width:100%; border-collapse:collapse; font-size:12.5px; }
+/* Only the leaderboard has 18 columns and needs a floor wider than the screen. */
+table#rankingTable{ min-width:1720px; }
 table.data-table thead th{
-  position:sticky; top:0; background:var(--surface); z-index:2; text-align:left; padding:11px 14px; font-size:10px; font-weight:800;
+  position:sticky; top:0; background:var(--surface); z-index:2; text-align:left; padding:11px 14px; font-size:11px; font-weight:800;
   text-transform:uppercase; letter-spacing:.04em; color:var(--text-tertiary); border-bottom:1px solid var(--border); cursor:pointer; white-space:nowrap; user-select:none;
 }
 table.data-table thead th:hover{ color:var(--primary); }
-table.data-table thead th i{ margin-left:4px; font-size:9px; opacity:.5; }
+table.data-table thead th i{ margin-left:4px; font-size:11px; opacity:.5; }
 
 /* Numeric columns are right-aligned (everything except Rank and Bank) so digits
    line up by place value — ₹1,461,03,513 and ₹9,610 read as comparable
@@ -574,7 +583,7 @@ table.data-table.hide-yoy tbody td:last-child{ display:none; }
   margin-bottom:8px; display:flex; align-items:center; gap:7px;
 }
 .outlier-block h4 .count{
-  font-family:var(--font-body); font-weight:700; font-size:10.5px; text-transform:none;
+  font-family:var(--font-body); font-weight:700; font-size:11px; text-transform:none;
   letter-spacing:0; color:var(--text-tertiary); background:var(--surface-sunken);
   border:1px solid var(--border); border-radius:999px; padding:1px 7px;
 }
@@ -582,15 +591,15 @@ table.data-table.hide-yoy tbody td:last-child{ display:none; }
 /* z-score strength chip: how far outside its own normal range a bank sits */
 .z-chip{
   display:inline-block; min-width:46px; text-align:center; padding:2px 7px; border-radius:5px;
-  font-family:var(--font-mono); font-size:10.5px; font-weight:700;
+  font-family:var(--font-mono); font-size:11px; font-weight:700;
 }
-.z-hot{ background:rgba(54,179,126,.14); color:var(--accent); }
-.z-cold{ background:rgba(255,86,48,.13); color:var(--negative); }
+.z-hot{ background:rgba(54,179,126,.14); color:var(--accent-text); }
+.z-cold{ background:rgba(255,86,48,.13); color:var(--negative-text); }
 
 /* Label for the leaderboard's channel-column toggle */
 .channel-view-wrap{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 .channel-view-label{
-  font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.05em;
+  font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.05em;
   color:var(--text-tertiary); white-space:nowrap;
 }
 /* Disclosure tag marking every column whose value deliberately omits ATM cash
@@ -599,7 +608,7 @@ table.data-table.hide-yoy tbody td:last-child{ display:none; }
 .excl-tag{
   display:inline-block; margin-left:5px; padding:1px 5px; border-radius:4px;
   background:var(--surface-sunken); border:1px solid var(--border);
-  font-size:8.5px; font-weight:700; letter-spacing:.02em; text-transform:none;
+  font-size:11px; font-weight:700; letter-spacing:.02em; text-transform:none;
   color:var(--text-tertiary); vertical-align:middle;
 }
 table.data-table tbody td{ padding:12px 14px; border-bottom:1px solid var(--border); white-space:nowrap; font-family:var(--font-mono); color:var(--text-primary); }
@@ -613,25 +622,26 @@ table.data-table tbody td.bank-name-cell{ font-family:var(--font-body); font-wei
    (Rank) pins at left:0; column 2 (Bank) pins at --bank-col-left, which JS
    syncs to the real measured Rank-column width after each render (falls back to
    68px before the first sync). */
-table.data-table{ --bank-col-left:68px; }
-table.data-table thead th:nth-child(1),
-table.data-table thead th:nth-child(2){ position:sticky; z-index:3; }
-table.data-table thead th:nth-child(1){ left:0; }
-table.data-table thead th:nth-child(2){ left:var(--bank-col-left); }
-table.data-table tbody td:nth-child(1),
-table.data-table tbody td:nth-child(2){ position:sticky; z-index:1; background:var(--surface); }
-table.data-table tbody td:nth-child(1){ left:0; }
-table.data-table tbody td:nth-child(2){ left:var(--bank-col-left); box-shadow:6px 0 8px -6px rgba(0,0,0,.12); }
-table.data-table tbody tr:hover td:nth-child(1),
-table.data-table tbody tr:hover td:nth-child(2){ background:var(--surface-sunken); }
-table.data-table tbody tr{ cursor:pointer; transition:background var(--dur-fast) var(--ease); }
+table#rankingTable{ --bank-col-left:68px; }
+table#rankingTable thead th:nth-child(1),
+table#rankingTable thead th:nth-child(2){ position:sticky; z-index:3; }
+table#rankingTable thead th:nth-child(1){ left:0; }
+table#rankingTable thead th:nth-child(2){ left:var(--bank-col-left); }
+table#rankingTable tbody td:nth-child(1),
+table#rankingTable tbody td:nth-child(2){ position:sticky; z-index:1; background:var(--surface); }
+table#rankingTable tbody td:nth-child(1){ left:0; }
+table#rankingTable tbody td:nth-child(2){ left:var(--bank-col-left); box-shadow:6px 0 8px -6px rgba(0,0,0,.12); }
+table#rankingTable tbody tr:hover td:nth-child(1),
+table#rankingTable tbody tr:hover td:nth-child(2){ background:var(--surface-sunken); }
+table#rankingTable tbody tr{ cursor:pointer; }
+table.data-table tbody tr{ transition:background var(--dur-fast) var(--ease); }
 table.data-table tbody tr:hover{ background:var(--surface-sunken); }
 .rank-chip{ display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:7px; background:var(--surface-sunken); font-weight:700; font-size:11px; }
 .rank-chip.top1{ background:#FFF4CC; color:#946200; }
 .rank-chip.top2{ background:#E9EDF5; color:#5B6B85; }
 .rank-chip.top3{ background:#FBE3D0; color:#A15A17; }
-.delta-pos{ color:var(--accent); font-weight:700; }
-.delta-neg{ color:var(--negative); font-weight:700; }
+.delta-pos{ color:var(--accent-text); font-weight:700; }
+.delta-neg{ color:var(--negative-text); font-weight:700; }
 .delta-flat{ color:var(--text-tertiary); font-weight:700; }
 .table-footer{ display:flex; align-items:center; justify-content:space-between; padding:14px 20px; gap:12px; flex-wrap:wrap; }
 .pagination{ display:flex; align-items:center; gap:4px; }
@@ -660,7 +670,7 @@ table.data-table tbody tr:hover{ background:var(--surface-sunken); }
 .insight-card .ic-action{ background:var(--primary-100); border-radius:var(--radius-sm); padding:10px 12px; display:flex; gap:9px; align-items:flex-start; }
 .insight-card .ic-action i{ color:var(--primary); font-size:12px; margin-top:2px; }
 .insight-card .ic-action span{ font-size:11.5px; color:var(--text-primary); line-height:1.5; }
-.insight-card .ic-action b{ display:block; font-size:10px; text-transform:uppercase; letter-spacing:.04em; color:var(--primary); margin-bottom:3px; }
+.insight-card .ic-action b{ display:block; font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--primary); margin-bottom:3px; }
 
 /* ============================================================
    TABS / DROPDOWN ROWS (comparison, historical, growth)
@@ -702,7 +712,7 @@ table.data-table tbody tr:hover{ background:var(--surface-sunken); }
 .drawer-body{ flex:1; overflow-y:auto; padding:22px; display:flex; flex-direction:column; gap:20px; }
 .drawer-metric-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
 .drawer-metric{ background:var(--surface-sunken); border-radius:var(--radius-sm); padding:12px; }
-.drawer-metric .dm-label{ font-size:10px; text-transform:uppercase; color:var(--text-tertiary); font-weight:700; letter-spacing:.04em; }
+.drawer-metric .dm-label{ font-size:11px; text-transform:uppercase; color:var(--text-tertiary); font-weight:700; letter-spacing:.04em; }
 .drawer-metric .dm-value{ font-family:var(--font-mono); font-size:15px; font-weight:700; margin-top:4px; }
 .drawer-foot{ padding:18px 22px; border-top:1px solid var(--border); }
 
@@ -772,7 +782,7 @@ footer.site-footer{ border-top:1px solid var(--border); padding:28px 0 8px; marg
 .footer-links{ display:flex; align-items:center; gap:16px; }
 .linkedin-cta{ display:inline-flex; align-items:center; gap:7px; color:var(--primary); font-weight:700; }
 .linkedin-cta i{ font-size:15px; }
-.footer-disclaimer{ font-size:10.5px; color:var(--text-tertiary); line-height:1.6; margin-top:14px; max-width:90ch; }
+.footer-disclaimer{ font-size:11px; color:var(--text-tertiary); line-height:1.6; margin-top:14px; max-width:90ch; }
 .visit-counter{ display:inline-flex; align-items:center; gap:6px; }
 .visit-counter i{ font-size:11px; color:var(--text-tertiary); }
 .visit-counter img{ height:16px; vertical-align:middle; border-radius:3px; opacity:.9; }
@@ -793,7 +803,7 @@ footer.site-footer{ border-top:1px solid var(--border); padding:28px 0 8px; marg
 .alert{ display:flex; gap:10px; align-items:flex-start; padding:12px 14px; border-radius:var(--radius-sm); font-size:12px; }
 .alert.warn{ background:#FFF6E5; color:#946200; border:1px solid #F5D98A; }
 [data-theme="dark"] .alert.warn{ background:#332608; color:#F5C555; border-color:#5A4212; }
-.alert.error{ background:var(--negative-100); color:var(--negative); border:1px solid #FFC1B0; }
+.alert.error{ background:var(--negative-100); color:var(--negative-text); border:1px solid #FFC1B0; }
 
 /* Toast */
 .toast-stack{ position:fixed; bottom:22px; right:22px; z-index:300; display:flex; flex-direction:column; gap:10px; }
@@ -837,21 +847,59 @@ footer.site-footer{ border-top:1px solid var(--border); padding:28px 0 8px; marg
   .last-updated{ display:none; }
   /* 18 columns need real width; the table scrolls horizontally rather than
      compressing every column into illegibility. */
-  table.data-table{ min-width:1500px; font-size:12px; }
+  table#rankingTable{ min-width:1500px; font-size:12px; }
   table.data-table thead th, table.data-table tbody td{ padding:9px 10px; }
   /* On a phone a sticky Rank + Bank pair eats most of the viewport, leaving
      almost nothing for the data. Unpin Rank, pin only the bank name at the edge,
      and truncate long names so the numeric columns get usable space. */
-  table.data-table thead th:nth-child(1),
-  table.data-table tbody td:nth-child(1){ position:static; }
-  table.data-table thead th:nth-child(2),
-  table.data-table tbody td:nth-child(2){ left:0; max-width:132px; overflow:hidden; text-overflow:ellipsis; }
+  table#rankingTable thead th:nth-child(1),
+  table#rankingTable tbody td:nth-child(1){ position:static; }
+  table#rankingTable thead th:nth-child(2),
+  table#rankingTable tbody td:nth-child(2){ left:0; max-width:132px; overflow:hidden; text-overflow:ellipsis; }
   .topnav-title p{ display:none; }
   .section-head p{ font-size:12px; }
   .section-head > div:first-child{ flex:1 1 100%; }
   .pill-toggle button{ padding:6px 10px; font-size:11px; }
-  .excl-tag{ font-size:8px; padding:1px 4px; }
+  .excl-tag{ font-size:11px; padding:1px 4px; }
 }
+/* ---------------- accessibility + responsive pass ---------------- */
+/* Phone header: the title had no truncation inside a fixed 68px bar, so at 390px
+   it wrapped to four lines, clipped at the top and pushed the document to 517px. */
+@media (max-width:640px){
+  .topnav{ height:auto; min-height:var(--topnav-h); padding:8px 14px; gap:8px; }
+  .topnav-left{ flex:1 1 auto; min-width:0; gap:8px; }
+  .topnav-title{ min-width:0; }
+  .topnav-title h1{ font-size:15px; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .topnav-right{ gap:6px; flex:0 0 auto; }
+  #topSourceToggleWrap .st-label span:last-child{ display:none; }
+  .filters-bar{ padding:0 14px; gap:10px; }
+}
+/* Touch screens get the 44px target. Mouse-driven screens keep the dense size. */
+@media (pointer: coarse){
+  .pill-toggle button, .btn, .sidebar-nav .nav-item, .pagination button{ min-height:44px; }
+  .icon-btn{ min-width:44px; min-height:44px; }
+  .filter-group select{ min-height:44px; }
+}
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{ animation-duration:.001ms !important; transition-duration:.001ms !important; }
+}
+/* Parameter-by-parameter and Month-by-month are at most five columns, a label
+   plus four banks, so they fit any screen and must not inherit the leaderboard's
+   width floor or its pinned columns. Headers and the label column wrap; the
+   figures stay on one line so the digits keep lining up. */
+#compareTable, #histTable{ min-width:0; width:100%; }
+#compareTable thead th, #histTable thead th{ white-space:normal; overflow-wrap:anywhere; line-height:1.3; }
+#compareTable tbody td:first-child, #histTable tbody td:first-child{ white-space:normal; overflow-wrap:anywhere; }
+@media (max-width:860px){
+  #compareTable, #histTable{ font-size:11px; }
+  #compareTable thead th, #histTable thead th,
+  #compareTable tbody td, #histTable tbody td{ padding:9px 8px; }
+}
+@media (max-width:560px){
+  #compareTable tbody td, #histTable tbody td{ white-space:normal; overflow-wrap:anywhere; }
+}
+
+
 </style>
 </head>
 <body>
@@ -1136,7 +1184,7 @@ footer.site-footer{ border-top:1px solid var(--border); padding:28px 0 8px; marg
                     </div>
                   </div>
                 </div>
-                <span style="font-size:10.5px;color:var(--text-tertiary);">Leave empty to see the default top-movers waterfall.</span>
+                <span style="font-size:11px;color:var(--text-tertiary);">Leave empty to see the default top-movers waterfall.</span>
               </div>
             </div>
             <div class="filter-group">
@@ -1349,7 +1397,7 @@ footer.site-footer{ border-top:1px solid var(--border); padding:28px 0 8px; marg
         <input type="file" id="fileUploader" class="sr-only" accept=".csv,.xlsx,.xls" multiple>
         <i class="fa-solid fa-file-excel"></i>
         <p style="font-size:12.5px;font-weight:700;">Drop up to 12 RBI spreadsheets, or browse</p>
-        <p style="font-size:10.5px;color:var(--text-tertiary);margin-top:4px;">Same file format the automated scraper ingests — auto-labeled by month</p>
+        <p style="font-size:11px;color:var(--text-tertiary);margin-top:4px;">Same file format the automated scraper ingests — auto-labeled by month</p>
       </div>
       <div class="upload-file-list" id="uploadFileList"></div>
     </div>
@@ -1667,6 +1715,10 @@ function chartColors() {
 }
 function destroyChart(id) { if (charts[id]) { charts[id].destroy(); delete charts[id]; } }
 Chart.defaults.font.family = "'Inter', sans-serif";
+// Registered globally but off by default: a chart opts in, so labels never
+// appear where they would crowd the marks.
+if (window.ChartDataLabels) { Chart.register(window.ChartDataLabels); }
+Chart.defaults.plugins.datalabels = { display: false };
 Chart.defaults.font.size = 11;
 
 function baseGridOptions() {
@@ -1763,7 +1815,7 @@ async function handleFilesUploaded(fileList) {
   for (const file of files) {
     const row = document.createElement("div");
     row.className = "upload-file-item";
-    row.innerHTML = `<i class="fa-solid fa-file-excel" style="color:var(--accent);"></i><span>${file.name}</span>`;
+    row.innerHTML = `<i class="fa-solid fa-file-excel" style="color:var(--accent-text);"></i><span>${file.name}</span>`;
     listEl.appendChild(row);
     try {
       const buffer = await readFileAsArrayBuffer(file);
@@ -1900,7 +1952,7 @@ function renderKpis(monthLabel) {
         <div class="kpi-icon" style="background:var(--${def.color === 'primary' ? 'primary-100' : def.color === 'accent' ? 'accent-100' : 'negative-100'}); color:var(--${def.color});">
           <i class="fa-solid ${def.icon}"></i>
         </div>
-        <span class="badge ${dir}"><i class="fa-solid ${arrow}" style="font-size:9px;"></i>${d === null ? "N/A" : pct(d)}</span>
+        <span class="badge ${dir}"><i class="fa-solid ${arrow}" style="font-size:11px;"></i>${d === null ? "N/A" : pct(d)}</span>
       </div>
       <div>
         <div class="kpi-label">${def.label}${def.tag ? ` <span class="excl-tag">${def.tag}</span>` : ''}${def.exclAtm ? ' <span class="excl-tag">excl. ATM</span>' : ''}</div>
@@ -1937,7 +1989,7 @@ function renderRibbon(insights) {
   const track = document.getElementById("ribbonTrack");
   const dots = document.getElementById("ribbonDots");
   const items = insights.length ? insights : [{ title: "Awaiting data", text: "Load a reporting month to generate live insights." }];
-  track.innerHTML = items.map((it, i) => `<div class="ribbon-item${i === 0 ? ' active' : ''}"><i class="fa-solid fa-circle" style="font-size:4px;margin-right:8px;color:var(--primary);"></i>${it.text}</div>`).join("");
+  track.innerHTML = items.map((it, i) => `<div class="ribbon-item${i === 0 ? ' active' : ''}"><i class="fa-solid fa-circle" style="font-size:11px;margin-right:8px;color:var(--primary);"></i>${it.text}</div>`).join("");
   dots.innerHTML = items.map((_, i) => `<span${i === 0 ? ' class="active"' : ''}></span>`).join("");
   ribbonIdx = 0;
   clearInterval(ribbonTimer);
@@ -2043,8 +2095,12 @@ function getMarketShareData(monthLabel) {
   const othersTotal = others.reduce((a, b) => a + b[basisKey], 0);
 
   const palette = ["primary", "accent", "negative"]; // resolved to hex by caller via chartColors()/DECK
-  const donutLabels = topBanks.map(b => b.bank_name).concat(othersTotal > 0 ? ["Other banks"] : []);
-  const donutValues = topBanks.map(b => b[basisKey]).concat(othersTotal > 0 ? [othersTotal] : []);
+  // A ranked bar reads at a glance where a ring of 19 slices does not, and
+  // anything past the top ten is a sliver either way, so it folds into Others.
+  const shareTop = topBanks.slice(0, 10);
+  const shareRest = topBanks.slice(10).reduce((a, b) => a + b[basisKey], 0) + othersTotal;
+  const donutLabels = shareTop.map(b => b.bank_name).concat(shareRest > 0 ? ["Other banks"] : []);
+  const donutValues = shareTop.map(b => b[basisKey]).concat(shareRest > 0 ? [shareRest] : []);
   const donutTitle = state.shareBasis === "spend" ? "Spend value share by bank (filtered scope)" : "Card share by bank (filtered scope)";
 
   const segments = ["public", "private", "foreign", "sfb", "payment"];
@@ -2072,16 +2128,34 @@ function renderMarketShare(monthLabel) {
 
   destroyChart("shareDonutChart");
   charts["shareDonutChart"] = new Chart(document.getElementById("shareDonutChart"), {
-    type: "doughnut",
-    data: { labels: donutLabels, datasets: [{ data: donutValues, backgroundColor: donutLabels.map((_, i) => palette[i % palette.length]), borderColor: c.surface, borderWidth: 2 }] },
-    options: { responsive: true, maintainAspectRatio: false, cutout: "62%", animation: { animateRotate: true, duration: 700 }, plugins: { legend: { position: "right", labels: { color: c.text, boxWidth: 8, font: { size: 10.5 } } } } }
+    type: "bar",
+    data: { labels: donutLabels, datasets: [{ data: donutValues, backgroundColor: donutLabels.map((l, i) => l === "Other banks" ? c.grid : palette[i % palette.length]), borderRadius: 6, maxBarThickness: 20 }] },
+    options: {
+      indexAxis: "y", responsive: true, maintainAspectRatio: false,
+      layout: { padding: { right: 46 } },
+      plugins: {
+        legend: { display: false },
+        datalabels: { display: true, anchor: "end", align: "right", clamp: true, color: c.text,
+          font: { size: 10, weight: "600" },
+          formatter: (v) => { const t = donutValues.reduce((a, b) => a + b, 0) || 1; return (v / t * 100).toFixed(1) + "%"; } },
+        tooltip: { callbacks: { label: (ctx) => { const t = donutValues.reduce((a, b) => a + b, 0) || 1; return ctx.label + ": " + (ctx.parsed.x / t * 100).toFixed(1) + "%"; } } }
+      },
+      scales: {
+        x: { display: false, grid: { display: false } },
+        y: { grid: { display: false }, ticks: { color: c.text, font: { size: 11 }, autoSkip: false } }
+      }
+    }
   });
 
   destroyChart("segmentBarChart");
   charts["segmentBarChart"] = new Chart(document.getElementById("segmentBarChart"), {
     type: "bar",
     data: { labels: segmentLabels, datasets: [{ data: segmentValues, backgroundColor: [c.primary, c.accent, "#8777D9", "#FF991F", "#6B7B99"], borderRadius: 8, maxBarThickness: 46 }] },
-    options: { responsive: true, maintainAspectRatio: false, animation: { duration: 500 }, ...baseGridOptions(), plugins: { legend: { display: false } } }
+    options: { responsive: true, maintainAspectRatio: false, animation: { duration: 500 }, ...baseGridOptions(),
+      layout: { padding: { top: 18 } },
+      plugins: { ...baseGridOptions().plugins, legend: { display: false },
+        datalabels: { display: true, anchor: "end", align: "top", color: c.text, font: { size: 10, weight: "600" },
+          formatter: (v) => { const t = segmentValues.reduce((a, b) => a + b, 0) || 1; return (v / t * 100).toFixed(1) + "%"; } } } }
   });
 
   // Channel mix — POS / Online / ATM cash / Others, as % of each bank's spend+ATM business.
@@ -2674,9 +2748,9 @@ function renderOutliers(monthLabel) {
   noteEl.innerHTML = `Every bank is measured against <b>its own</b> ${win}-month history of ${unit}, not against other banks. A score of +2&sigma; means this month sits two standard deviations above that bank's normal range — so 40,000 cards from a mid-size issuer can outrank 200,000 from a market leader. Banks under ${num(OUTLIER_MIN_BASE)} cards are excluded, and a month must be at least ${MULT_GATE}x the bank's own average to qualify. ${metric === "spend" ? "Spend excludes ATM cash withdrawals." : ""}`;
 
   document.getElementById("outlierAbove").innerHTML =
-    `<div class="outlier-block"><h4 style="color:var(--accent);"><i class="fa-solid fa-arrow-trend-up"></i> Running hot against own trend <span class="count">${above.length}</span></h4>${renderOutlierTable(above, metric, "above")}</div>`;
+    `<div class="outlier-block"><h4 style="color:var(--accent-text);"><i class="fa-solid fa-arrow-trend-up"></i> Running hot against own trend <span class="count">${above.length}</span></h4>${renderOutlierTable(above, metric, "above")}</div>`;
   document.getElementById("outlierBelow").innerHTML =
-    `<div class="outlier-block"><h4 style="color:var(--negative);"><i class="fa-solid fa-arrow-trend-down"></i> Running cold against own trend <span class="count">${below.length}</span></h4>${renderOutlierTable(below, metric, "below")}</div>`;
+    `<div class="outlier-block"><h4 style="color:var(--negative-text);"><i class="fa-solid fa-arrow-trend-down"></i> Running cold against own trend <span class="count">${below.length}</span></h4>${renderOutlierTable(below, metric, "below")}</div>`;
 
   // Rows open the same drill-down drawer as the leaderboard.
   document.querySelectorAll(".outlier-table tbody tr").forEach(tr =>
@@ -3357,14 +3431,22 @@ function renderCompareChart(monthLabel) {
     charts["compareChart"] = new Chart(canvas, {
       type: "radar",
       data: {
-        labels: ["Market Share", "Cards", "Spend", "Spend/Card", "Growth", "Ticket Size", "Digital Mix"],
+        labels: ["Market Share", "Cards", "Spend", "Spend/Card", "Growth (mid = flat)", "Ticket Size", "Digital Mix"],
         datasets: selected.map((b) => ({
           label: b.bank_name, borderColor: colorFor(b.bank_name), backgroundColor: colorFor(b.bank_name) + "22",
-          data: [ (b.market_share/maxes.market_share)*100, (b.cards_outstanding/maxes.cards_outstanding)*100, (b.total_spend/maxes.total_spend)*100, (b.avg_spend_per_card/maxes.avg_spend_per_card)*100, ((Math.abs(b.mom||0))/maxes.mom)*100, (b.ticket_size/maxes.ticket_size)*100, (b.online_share/maxes.online_share)*100 ],
+          data: [ (b.market_share/maxes.market_share)*100, (b.cards_outstanding/maxes.cards_outstanding)*100, (b.total_spend/maxes.total_spend)*100, (b.avg_spend_per_card/maxes.avg_spend_per_card)*100, Math.max(0, Math.min(100, 50 + ((b.mom||0)/maxes.mom)*50)), (b.ticket_size/maxes.ticket_size)*100, (b.online_share/maxes.online_share)*100 ],
+          rawVals: [b.market_share, b.cards_outstanding, b.total_spend, b.avg_spend_per_card, (b.mom||0), b.ticket_size, b.online_share],
           borderWidth: 2, pointRadius: 3
         }))
       },
-      options: { responsive: true, maintainAspectRatio: false, scales: { r: { angleLines: { color: c.grid }, grid: { color: c.grid }, pointLabels: { color: c.text, font: { size: 10.5 } }, ticks: { display: false } } }, plugins: { legend: { labels: { color: c.text } } } }
+      options: { responsive: true, maintainAspectRatio: false, scales: { r: { angleLines: { color: c.grid }, grid: { color: c.grid }, pointLabels: { color: c.text, font: { size: 10.5 } }, ticks: { display: false } } }, plugins: { legend: { labels: { color: c.text } },
+        tooltip: { callbacks: { label: (ctx) => {
+          const units = ["% share", "cards", "\u20B9 Cr spend", "\u20B9 / card", "% MoM", "\u20B9 ticket", "% online"];
+          const raw = ctx.dataset.rawVals ? ctx.dataset.rawVals[ctx.dataIndex] : null;
+          if (raw === null || raw === undefined) return ctx.dataset.label;
+          const shown = Number(raw).toLocaleString("en-IN", { maximumFractionDigits: 1 });
+          return ctx.dataset.label + ": " + shown + " " + units[ctx.dataIndex];
+        } } } } }
     });
   } else if (state.compareView === "bar") {
     charts["compareChart"] = new Chart(canvas, {
@@ -3381,7 +3463,9 @@ function renderCompareChart(monthLabel) {
       data: { labels: months, datasets: selected.map((b) => ({
         label: b.bank_name, borderColor: colorFor(b.bank_name), backgroundColor: "transparent",
         data: months.map(m => (database.history[m] || []).find(x => x.bank_name === b.bank_name)?.cards_outstanding || 0),
-        tension: 0.35, borderWidth: 2, pointRadius: 2
+        borderDash: [[], [6, 4], [2, 3], [10, 3, 2, 3]][state.comparedBanks.indexOf(b.bank_name) % 4],
+        pointStyle: ["circle", "rect", "triangle", "rectRot"][state.comparedBanks.indexOf(b.bank_name) % 4],
+        tension: 0.35, borderWidth: 2, pointRadius: 3
       })) },
       options: { responsive: true, maintainAspectRatio: false, ...baseGridOptions(), plugins: { legend: { labels: { color: c.text } } } }
     });
