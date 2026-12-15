@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>India Credit Card Statistics by Bank (RBI Data) | Numan Ahmad</title>
-<meta name="claude:search" content="The Credit Card Industry Dashboard with its data-visualisation and accessibility fixes applied: a signed growth axis on the bank comparison radar, shares printed directly on bars, a ranked bar replacing the nineteen-slice donut, dashed and dotted line styles, higher-contrast text, 44px touch targets and a fixed phone header. Shows RBI monthly bank-wise credit card statistics.">
+<meta name="claude:search" content="India credit card statistics by bank from RBI monthly data: cards outstanding, spend, transactions, market share and growth for every issuer. KPI tiles flip on click to show the latest month, the month before and the net change. Has a bank leaderboard, market share and channel mix charts, a bank comparison radar and a historical trends view. A financial analytics dashboard.">
 <meta name="description" content="India credit card statistics by bank from RBI data, updated to October 2026: cards outstanding, spend, transactions, market share and growth for every issuer.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://fiftybps.github.io/ccidashboard/">
@@ -302,11 +302,12 @@ a.skip-link:focus{ top:8px; }
 
 .badge{
   display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:700;
-  padding:4px 10px; border-radius:999px; letter-spacing:.02em; text-transform:uppercase;
+  padding:4px 10px; border-radius:999px; letter-spacing:.02em; text-transform:uppercase white-space:nowrap;
 }
 .badge.up{ background:var(--accent-100); color:var(--accent-text); }
 .badge.down{ background:var(--negative-100); color:var(--negative-text); }
 .badge.flat{ background:var(--surface-sunken); color:var(--text-secondary); }
+.badge .unit{ text-transform:none; }
 
 .btn{
   display:inline-flex; align-items:center; justify-content:center; gap:8px;
@@ -503,6 +504,30 @@ a.skip-link:focus{ top:8px; }
 
 .kpi-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
 .kpi-card{ padding:20px; display:flex; flex-direction:column; gap:12px; position:relative; overflow:hidden; }
+/* Flip tiles: click, Enter or Space turns a tile over to its month-on-month detail.
+   Each face rotates inside the card's own perspective, so the card keeps the height
+   of its front face and the grid does not move. */
+.kpi-card.flip-card{ perspective:1200px; cursor:pointer; }
+.kpi-card.flip-card:focus-visible{ outline:2px solid var(--primary); outline-offset:2px; }
+.kpi-card .kpi-face{ transition:transform var(--dur) var(--ease); backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+.kpi-card .kpi-front{ display:flex; flex-direction:column; gap:12px; }
+.kpi-card .kpi-back{
+  position:absolute; inset:0; padding:20px; border-radius:inherit; background:var(--surface);
+  display:flex; flex-direction:column; justify-content:center; gap:12px; transform:rotateY(180deg);
+}
+.kpi-card.flipped .kpi-front{ transform:rotateY(180deg); }
+.kpi-card.flipped .kpi-back{ transform:rotateY(360deg); }
+.kpi-back-label{ font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:var(--text-tertiary); }
+.kpi-back-rows{ display:flex; flex-direction:column; gap:9px; }
+.kpi-back-row{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; font-size:12.5px; color:var(--text-secondary); }
+.kpi-back-row b{ font-family:var(--font-mono); font-size:14px; font-weight:700; color:var(--text-primary); }
+.kpi-back-row.net{ border-top:1px solid var(--border); padding-top:10px; margin-top:2px; }
+.kpi-back-row.net b.delta-up{ color:var(--accent-text); }
+.kpi-back-row.net b.delta-down{ color:var(--negative-text); }
+.kpi-back-empty{ font-size:12.5px; color:var(--text-secondary); line-height:1.6; }
+.kpi-flip-hint{ position:absolute; right:14px; bottom:12px; font-size:11px; color:var(--text-tertiary);
+  opacity:0; transition:opacity var(--dur-fast) var(--ease); pointer-events:none; }
+.kpi-card:hover .kpi-flip-hint, .kpi-card:focus-visible .kpi-flip-hint{ opacity:.75; }
 .kpi-top{ display:flex; align-items:flex-start; justify-content:space-between; }
 .kpi-icon{ width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:15px; flex-shrink:0; }
 .kpi-label{ font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--text-tertiary); }
@@ -933,6 +958,7 @@ footer.site-footer{ border-top:1px solid var(--border); padding:28px 0 8px; marg
       <button class="nav-item active" data-tab="overview" data-target="exec-summary"><i class="fa-solid fa-gauge-high"></i><span>Dashboard</span></button>
       <button class="nav-item" data-tab="overview" data-target="trend-analysis"><i class="fa-solid fa-chart-area"></i><span>Industry Trends</span></button>
       <button class="nav-item" data-tab="overview" data-target="market-share"><i class="fa-solid fa-chart-pie"></i><span>Market Share</span></button>
+      <button class="nav-item" data-tab="overview" data-target="bank-ranking"><i class="fa-solid fa-ranking-star"></i><span>Bank Ranking</span></button>
       <button class="nav-item" data-tab="overview" data-target="growth-contribution"><i class="fa-solid fa-water"></i><span>Growth Contribution</span></button>
       <button class="nav-item" data-tab="overview" data-target="insights-panel"><i class="fa-solid fa-lightbulb"></i><span>Insights</span></button>
       <button class="nav-item" data-tab="comparison"><i class="fa-solid fa-scale-balanced"></i><span>Bank Comparison</span></button>
@@ -1259,6 +1285,21 @@ footer.site-footer{ border-top:1px solid var(--border); padding:28px 0 8px; marg
         </div>
       </section>
 
+    <!-- SEO-SUMMARY:START (generated by seo_build.py, do not edit by hand) -->
+    <section class="section seo-summary" aria-labelledby="seo-summary-h">
+      <div class="section-head"><div>
+        <span class="eyebrow">Latest RBI release at a glance</span>
+        <h2 id="seo-summary-h">India credit card statistics, October 2026</h2>
+      </div></div>
+      <div class="card seo-summary-body">
+        <p>In October 2026, banks in India had <b>12.67 crore</b> (12,67,16,195) credit cards outstanding, according to the Reserve Bank of India's monthly ATM, POS and card statistics. Cardholders spent <b>&#8377;2,44,988 crore</b> across 68.33 crore transactions at point-of-sale terminals, online and through other channels (ATM cash withdrawals excluded).</p>
+        <p>Compared with September 2026, cards outstanding moved +1.1% (net addition of 14,00,814 cards) and spend moved +20.1%. 40 banks reported cards outstanding this month, and the top 10 issuers held 88.6% of all cards.</p>
+        <div class="table-scroll"><table class="data-table"><caption class="seo-caption">Top 10 credit card issuers in India by cards outstanding, October 2026</caption><thead><tr><th scope="col">Rank</th><th scope="col">Bank</th><th scope="col">Cards outstanding</th><th scope="col">Card share</th><th scope="col">Spend (&#8377; crore, excl. ATM)</th><th scope="col">Spend share</th></tr></thead><tbody><tr><td>1</td><td class="bank-name-cell">HDFC BANK LTD</td><td>2,74,32,415</td><td>21.6%</td><td>&#8377;70,114</td><td>28.6%</td></tr><tr><td>2</td><td class="bank-name-cell">STATE BANK OF INDIA</td><td>2,34,21,281</td><td>18.5%</td><td>&#8377;45,797</td><td>18.7%</td></tr><tr><td>3</td><td class="bank-name-cell">ICICI BANK LTD</td><td>2,00,75,644</td><td>15.8%</td><td>&#8377;42,295</td><td>17.3%</td></tr><tr><td>4</td><td class="bank-name-cell">AXIS BANK LTD</td><td>1,68,35,053</td><td>13.3%</td><td>&#8377;30,210</td><td>12.3%</td></tr><tr><td>5</td><td class="bank-name-cell">IDFC FIRST BANK LTD</td><td>50,69,060</td><td>4.0%</td><td>&#8377;5,271</td><td>2.2%</td></tr><tr><td>6</td><td class="bank-name-cell">KOTAK MAHINDRA BANK LTD</td><td>49,50,606</td><td>3.9%</td><td>&#8377;7,900</td><td>3.2%</td></tr><tr><td>7</td><td class="bank-name-cell">RBL BANK LTD</td><td>47,26,596</td><td>3.7%</td><td>&#8377;7,876</td><td>3.2%</td></tr><tr><td>8</td><td class="bank-name-cell">BANK OF BARODA</td><td>36,06,445</td><td>2.8%</td><td>&#8377;4,398</td><td>1.8%</td></tr><tr><td>9</td><td class="bank-name-cell">YES BANK LTD</td><td>31,61,545</td><td>2.5%</td><td>&#8377;4,630</td><td>1.9%</td></tr><tr><td>10</td><td class="bank-name-cell">INDUSIND BANK LTD</td><td>29,89,776</td><td>2.4%</td><td>&#8377;5,373</td><td>2.2%</td></tr></tbody></table></div>
+        <p class="seo-note">Bank-wise data covers January 2026 to October 2026, refreshed automatically from the RBI ATM/POS/Card Statistics release. Use the dashboard above for market share, growth, bank comparison and downloads.</p>
+      </div>
+    </section>
+    <!-- SEO-SUMMARY:END -->
+
       </div><!-- /panel-overview -->
 
       <!-- ================= BANK COMPARISON TAB ================= -->
@@ -1327,22 +1368,6 @@ footer.site-footer{ border-top:1px solid var(--border); padding:28px 0 8px; marg
         </div>
       </section>
       </div><!-- /panel-historical -->
-
-    <!-- SEO-SUMMARY:START (generated by seo_build.py, do not edit by hand) -->
-    <section class="section seo-summary" aria-labelledby="seo-summary-h">
-      <div class="section-head"><div>
-        <span class="eyebrow">Latest RBI release at a glance</span>
-        <h2 id="seo-summary-h">India credit card statistics, October 2026</h2>
-      </div></div>
-      <div class="card seo-summary-body">
-        <p>In October 2026, banks in India had <b>12.67 crore</b> (12,67,16,195) credit cards outstanding, according to the Reserve Bank of India's monthly ATM, POS and card statistics. Cardholders spent <b>&#8377;2,44,988 crore</b> across 68.33 crore transactions at point-of-sale terminals, online and through other channels (ATM cash withdrawals excluded).</p>
-        <p>Compared with September 2026, cards outstanding moved +1.1% (net addition of 14,00,814 cards) and spend moved +20.1%. 40 banks reported cards outstanding this month, and the top 10 issuers held 88.6% of all cards.</p>
-        <div class="table-scroll"><table class="data-table"><caption class="seo-caption">Top 10 credit card issuers in India by cards outstanding, October 2026</caption><thead><tr><th scope="col">Rank</th><th scope="col">Bank</th><th scope="col">Cards outstanding</th><th scope="col">Card share</th><th scope="col">Spend (&#8377; crore, excl. ATM)</th><th scope="col">Spend share</th></tr></thead><tbody><tr><td>1</td><td class="bank-name-cell">HDFC BANK LTD</td><td>2,74,32,415</td><td>21.6%</td><td>&#8377;70,114</td><td>28.6%</td></tr><tr><td>2</td><td class="bank-name-cell">STATE BANK OF INDIA</td><td>2,34,21,281</td><td>18.5%</td><td>&#8377;45,797</td><td>18.7%</td></tr><tr><td>3</td><td class="bank-name-cell">ICICI BANK LTD</td><td>2,00,75,644</td><td>15.8%</td><td>&#8377;42,295</td><td>17.3%</td></tr><tr><td>4</td><td class="bank-name-cell">AXIS BANK LTD</td><td>1,68,35,053</td><td>13.3%</td><td>&#8377;30,210</td><td>12.3%</td></tr><tr><td>5</td><td class="bank-name-cell">IDFC FIRST BANK LTD</td><td>50,69,060</td><td>4.0%</td><td>&#8377;5,271</td><td>2.2%</td></tr><tr><td>6</td><td class="bank-name-cell">KOTAK MAHINDRA BANK LTD</td><td>49,50,606</td><td>3.9%</td><td>&#8377;7,900</td><td>3.2%</td></tr><tr><td>7</td><td class="bank-name-cell">RBL BANK LTD</td><td>47,26,596</td><td>3.7%</td><td>&#8377;7,876</td><td>3.2%</td></tr><tr><td>8</td><td class="bank-name-cell">BANK OF BARODA</td><td>36,06,445</td><td>2.8%</td><td>&#8377;4,398</td><td>1.8%</td></tr><tr><td>9</td><td class="bank-name-cell">YES BANK LTD</td><td>31,61,545</td><td>2.5%</td><td>&#8377;4,630</td><td>1.9%</td></tr><tr><td>10</td><td class="bank-name-cell">INDUSIND BANK LTD</td><td>29,89,776</td><td>2.4%</td><td>&#8377;5,373</td><td>2.2%</td></tr></tbody></table></div>
-        <p class="seo-note">Bank-wise data covers January 2026 to October 2026, refreshed automatically from the RBI ATM/POS/Card Statistics release. Use the dashboard above for market share, growth, bank comparison and downloads.</p>
-      </div>
-    </section>
-    <!-- SEO-SUMMARY:END -->
-
     </div>
 
     <!-- ================= FOOTER ================= -->
@@ -1894,7 +1919,8 @@ function hideUploadAlert() { document.getElementById("uploadAlert").style.displa
    ================================================================== */
 const KPI_DEFS = [
   { key: "cards", label: "Outstanding Cards", icon: "fa-credit-card", color: "primary", fmt: v => num(v) },
-  { key: "growth", label: "Card Base Growth", icon: "fa-arrow-trend-up", color: "accent", fmt: v => pct(v), tag: "cards, MoM" },
+  { key: "onlineShare", label: "Online Share of Spend", icon: "fa-globe", color: "accent", rate: "pp",
+    fmt: v => (v === null || v === undefined || isNaN(v)) ? "\u2014" : Number(v).toFixed(1) + "%", exclAtm: true },
   { key: "spend", label: "Industry Spend", icon: "fa-indian-rupee-sign", color: "accent", fmt: v => money(v) + " Cr", exclAtm: true },
   { key: "txns", label: "Transactions", icon: "fa-shuffle", color: "primary", fmt: v => num(v), exclAtm: true },
   { key: "spendPerCard", label: "Avg Spend / Card", icon: "fa-calculator", color: "primary", fmt: v => money(Math.round(v)), exclAtm: true },
@@ -1913,6 +1939,8 @@ function computeKpis(monthLabel) {
   const totalVol = banks.reduce((a, b) => a + (b.total_volume || 0), 0);
   const avgTicket = totalVol > 0 ? (totalSpend * 10000000) / totalVol : 0;
   const avgSpendCard = totalCards > 0 ? (totalSpend * 10000000) / totalCards : 0;
+  const totalOnline = banks.reduce((a, b) => a + (b.online_value_cr || 0), 0);
+  const onlineShare = totalSpend > 0 ? (totalOnline / totalSpend) * 100 : 0;
 
   // Every comparison below is capped to the 3 months immediately preceding the SELECTED
   // month (not a fixed global window) — pick a different month in the filter and both the
@@ -1926,18 +1954,20 @@ function computeKpis(monthLabel) {
     const tc = b.reduce((a, x) => a + (x.cards_outstanding || 0), 0);
     const ts = b.reduce((a, x) => a + (x.total_spend || 0), 0);
     const tv = b.reduce((a, x) => a + (x.total_volume || 0), 0);
-    return { cards: tc, spend: ts, txns: tv, spendPerCard: tc > 0 ? (ts * 10000000) / tc : 0, ticket: tv > 0 ? (ts * 10000000) / tv : 0 };
+    const to = b.reduce((a, x) => a + (x.online_value_cr || 0), 0);
+    return { cards: tc, spend: ts, txns: tv, spendPerCard: tc > 0 ? (ts * 10000000) / tc : 0,
+             ticket: tv > 0 ? (ts * 10000000) / tv : 0, onlineShare: ts > 0 ? (to / ts) * 100 : 0 };
   }
 
   // Sparkline: selected month plus whatever's in the trailing window, oldest -> newest.
   const sparkMonths = [monthLabel, ...trailing].slice().reverse();
-  let series = { cards: [], growth: [], spend: [], txns: [], spendPerCard: [], ticket: [] };
+  let series = { cards: [], onlineShare: [], spend: [], txns: [], spendPerCard: [], ticket: [] };
   sparkMonths.forEach(m => {
     const t = totalsFor(m);
     series.cards.push(t.cards); series.spend.push(t.spend); series.txns.push(t.txns);
     series.spendPerCard.push(t.spendPerCard); series.ticket.push(t.ticket);
+    series.onlineShare.push(t.onlineShare);
   });
-  series.growth = series.cards; // Market Growth % tracks the card base, a distinct metric from spend
 
   // One delta set per trailing month (not just the immediate prior and the oldest) —
   // deltasByMonth[i] corresponds to trailing[i], so callers can render "vs <month>" for
@@ -1950,19 +1980,37 @@ function computeKpis(monthLabel) {
       spend: t.spend > 0 ? ((totalSpend - t.spend) / t.spend) * 100 : null,
       txns: t.txns > 0 ? ((totalVol - t.txns) / t.txns) * 100 : null,
       spendPerCard: t.spendPerCard > 0 ? ((avgSpendCard - t.spendPerCard) / t.spendPerCard) * 100 : null,
-      ticket: t.ticket > 0 ? ((avgTicket - t.ticket) / t.ticket) * 100 : null
+      ticket: t.ticket > 0 ? ((avgTicket - t.ticket) / t.ticket) * 100 : null,
+      // A share is compared in percentage points: "+1.17 pp", not "+1.9% of 61.8%".
+      onlineShare: t.onlineShare > 0 ? (onlineShare - t.onlineShare) : null
     };
   });
-  deltasByMonth.forEach(d => { d.growth = d.cards; }); // Market Growth % = MoM change in total outstanding cards
 
-  const deltas = deltasByMonth[0] || { cards: null, growth: null, spend: null, txns: null, spendPerCard: null, ticket: null };
+  const deltas = deltasByMonth[0] || { cards: null, onlineShare: null, spend: null, txns: null, spendPerCard: null, ticket: null };
   return {
-    values: { cards: totalCards, growth: deltas.cards, spend: totalSpend, txns: totalVol, spendPerCard: avgSpendCard, ticket: avgTicket },
+    values: { cards: totalCards, onlineShare, spend: totalSpend, txns: totalVol, spendPerCard: avgSpendCard, ticket: avgTicket },
+    // Absolute totals for the month before the selected one, so a tile can show
+    // both figures and the net change rather than only a percentage.
+    prevValues: (() => {
+      if (!prevMonth) return null;
+      const t = totalsFor(prevMonth);
+      return { cards: t.cards, onlineShare: t.onlineShare, spend: t.spend, txns: t.txns, spendPerCard: t.spendPerCard, ticket: t.ticket };
+    })(),
     deltas, deltasByMonth, series, prevMonth, oldestMonth, trailingMonths: trailing
   };
 }
 function renderKpis(monthLabel) {
-  const { values, deltas, deltasByMonth, series, prevMonth } = computeKpis(monthLabel);
+  const { values, deltas, deltasByMonth, series, prevMonth, prevValues } = computeKpis(monthLabel);
+  // Signed figure for the back of a tile: percentage-point for rate metrics, plain for the rest.
+  // Rate metrics keep their decimals; everything else is rounded so the two months
+  // on the back of a tile are not shown at different precisions.
+  const backFmt = (def, v) => (v === null || v === undefined || !isFinite(v)) ? "N/A"
+    : def.fmt(def.rate ? v : Math.round(v));
+  const signed = (def, v) => (v === null || v === undefined || !isFinite(v)) ? "N/A"
+    : (v >= 0 ? "+" : "\u2212") + (def.rate === "pp" ? Math.abs(v).toFixed(2) + " pp" : def.fmt(Math.round(Math.abs(v))));
+  // A share's month-on-month move is stated in percentage points; everything else in percent.
+  const deltaFmt = (def, v) => (v === null || v === undefined || isNaN(v)) ? "N/A"
+    : def.rate === "pp" ? (v >= 0 ? "+" : "\u2212") + Math.abs(v).toFixed(2) + '<span class="unit">pp</span>' : pct(v);
   const grid = document.getElementById("kpiGrid");
   grid.innerHTML = KPI_DEFS.map(def => {
     const d = deltas[def.key];
@@ -1972,15 +2020,21 @@ function renderKpis(monthLabel) {
     // immediate prior.
     const monthLines = deltasByMonth.map(dm => {
       const v = dm[def.key];
-      return `<span class="kpi-sub-line${dm.month !== prevMonth ? ' dim' : ''}">vs ${dm.month}: ${v === null ? "N/A" : pct(v)}</span>`;
+      return `<span class="kpi-sub-line${dm.month !== prevMonth ? ' dim' : ''}">vs ${dm.month}: ${deltaFmt(def, v)}</span>`;
     });
+    const prevVal = prevValues ? prevValues[def.key] : null;
+    const curVal = values[def.key];
+    const net = (prevVal === null || prevVal === undefined || curVal === null) ? null : curVal - prevVal;
+    const netDir = net === null ? "flat" : net >= 0 ? "up" : "down";
     return `
-    <div class="card kpi-card reveal">
+    <div class="card kpi-card reveal flip-card" role="button" tabindex="0" aria-pressed="false"
+         aria-label="${def.label}. Activate to show month-on-month detail.">
+      <div class="kpi-face kpi-front">
       <div class="kpi-top">
         <div class="kpi-icon" style="background:var(--${def.color === 'primary' ? 'primary-100' : def.color === 'accent' ? 'accent-100' : 'negative-100'}); color:var(--${def.color});">
           <i class="fa-solid ${def.icon}"></i>
         </div>
-        <span class="badge ${dir}"><i class="fa-solid ${arrow}" style="font-size:11px;"></i>${d === null ? "N/A" : pct(d)}</span>
+        <span class="badge ${dir}"><i class="fa-solid ${arrow}" style="font-size:11px;"></i>${deltaFmt(def, d)}</span>
       </div>
       <div>
         <div class="kpi-label">${def.label}${def.tag ? ` <span class="excl-tag">${def.tag}</span>` : ''}${def.exclAtm ? ' <span class="excl-tag">excl. ATM</span>' : ''}</div>
@@ -1992,9 +2046,42 @@ function renderKpis(monthLabel) {
         </div>
         <canvas class="kpi-spark" id="spark-${def.key}"></canvas>
       </div>
+      <span class="kpi-flip-hint" aria-hidden="true"><i class="fa-solid fa-rotate"></i></span>
+      </div>
+      <div class="kpi-face kpi-back" aria-hidden="true">
+        <div class="kpi-back-label">${def.label}</div>
+        ${prevMonth ? `
+        <div class="kpi-back-rows">
+          <div class="kpi-back-row"><span>${monthLabel}</span><b>${backFmt(def, curVal)}</b></div>
+          <div class="kpi-back-row"><span>${prevMonth}</span><b>${backFmt(def, prevVal)}</b></div>
+          <div class="kpi-back-row net"><span>Net change</span><b class="delta-${netDir}">${signed(def, net)}</b></div>
+        </div>` : `<p class="kpi-back-empty">No earlier month available for comparison.</p>`}
+      </div>
     </div>`;
   }).join("");
 
+
+  if (!grid.dataset.flipBound) {
+    grid.dataset.flipBound = "1";
+    const toggleCard = (card) => {
+      const on = card.classList.toggle("flipped");
+      card.setAttribute("aria-pressed", on ? "true" : "false");
+      const front = card.querySelector(".kpi-front"), back = card.querySelector(".kpi-back");
+      if (front) front.setAttribute("aria-hidden", on ? "true" : "false");
+      if (back) back.setAttribute("aria-hidden", on ? "false" : "true");
+    };
+    grid.addEventListener("click", (e) => {
+      const card = e.target.closest(".flip-card");
+      if (card) toggleCard(card);
+    });
+    grid.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " " && e.key !== "Spacebar") return;
+      const card = e.target.closest(".flip-card");
+      if (!card) return;
+      e.preventDefault();
+      toggleCard(card);
+    });
+  }
 
   KPI_DEFS.forEach(def => {
     const id = "spark-" + def.key;
@@ -2076,8 +2163,9 @@ function getTrendSeriesData() {
       if (i === 0) return 0;
       const banksNow = getComputedMonth(months[i]).filter(b => state.bankType === "all" || b.bank_type === state.bankType);
       const banksPrev = getComputedMonth(months[i - 1]).filter(b => state.bankType === "all" || b.bank_type === state.bankType);
-      // Card-base growth, matching the "Card Base Growth %" KPI card. Kept on the
-      // same definition deliberately so the same label never means two things.
+      // Month-on-month change in total cards outstanding. This lives in the Industry
+      // Trends metric picker only; it used to be duplicated as a KPI tile, which showed
+      // nothing the Outstanding Cards tile's own badge did not already show.
       const cNow = banksNow.reduce((a, b) => a + (b.cards_outstanding || 0), 0);
       const cPrev = banksPrev.reduce((a, b) => a + (b.cards_outstanding || 0), 0);
       return cPrev > 0 ? ((cNow - cPrev) / cPrev) * 100 : 0;
@@ -4127,6 +4215,7 @@ function wireEvents() {
 
   // Top-level tab switching (Overview / Bank Comparison / Historical Trends) — driven
   // entirely by the sidebar now; the redundant top tab bar was removed.
+  const PREFERS_REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function switchTab(tab) {
     state.activeTab = tab;
     document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.dataset.panel === tab));
@@ -4154,6 +4243,10 @@ function wireEvents() {
     // Charts created while their tab-panel was display:none render at zero size — re-render on reveal.
     if (tab === "comparison") { renderCompareChart(state.activeMonth); renderCompareTable(state.activeMonth); }
     if (tab === "historical") { renderHistTrendChart(); }
+
+    // Panels differ in height, so keeping the old scroll position after a switch
+    // could leave the whole new panel above the viewport. Go to its top.
+    window.scrollTo({ top: 0, behavior: PREFERS_REDUCED_MOTION ? "auto" : "smooth" });
   }
   window.switchDashboardTab = switchTab;
 
